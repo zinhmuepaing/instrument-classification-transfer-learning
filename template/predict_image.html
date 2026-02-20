@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Musical Instrument Classifier</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles2.css') }}">
+</head>
+
+<body>
+  <div class="wrap">
+
+    <div class="card">
+      <div class="header">
+        <h1 class="title">
+          Musical Instrument Classifier
+          <span class="badge">CNN</span>
+        </h1>
+        <p class="sub">
+          Select one of the trained models. Upload an image. Get prediction and confidence.
+        </p>
+      </div>
+
+      <div class="content">
+        <form action="http://localhost:9000/predict" method="POST" enctype="multipart/form-data">
+
+          <div class="field">
+            <label class="lbl" for="model_choice">Model Option</label>
+            <select class="select" name="model_choice" id="model_choice" required>
+              <option value="current" selected>Custom CNN (8-class)</option>    
+              <option value="vgg16">Transfer Learning - VGG16</option>
+              <option value="resnet152v2">Transfer Learning - ResNet152V2</option>
+              <option value="efficientnetv2l">Transfer Learning - EfficientNetV2L</option>
+            </select>
+            <div class="hint">
+              All models are trained on the same 8 musical instrument classes.
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="lbl" for="imagefile">Upload Image</label>
+            <div class="filebox">
+              <input type="file" name="imagefile" id="imagefile" accept=".jpg,.jpeg,.png" required>
+              <div class="hint">Accepted formats: JPG, JPEG, PNG. Use a clear instrument image.</div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="submit" class="btn">Upload and Predict</button>
+          </div>
+
+          <div class="note">
+            Server: <span class="mono">http://localhost:9000</span>. Endpoint: <span class="mono">/predict</span>.
+          </div>
+        </form>
+
+        {% if error_msg %}
+          <div class="result danger">
+            <h3>Error</h3>
+            <p>{{ error_msg }}</p>
+          </div>
+        {% endif %}
+
+        {% if model_used or labels_used %}
+          <div class="mini">
+            {% if model_used %}<div><span class="k">Model</span> <span class="v">{{ model_used }}</span></div>{% endif %}
+            {% if labels_used %}<div><span class="k">Labels</span> <span class="v">{{ labels_used }}</span></div>{% endif %}
+          </div>
+        {% endif %}
+
+      </div>
+
+      <div class="footer">
+        Tip: Use external images for realistic evaluation.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="header">
+        <h2 class="title2">Prediction Result</h2>
+        <p class="sub">Your uploaded image and predicted output will appear here.</p>
+      </div>
+
+      <div class="preview">
+        <div class="preview-box">
+          <p class="preview-label">Original Image</p>
+
+          <div class="img-wrap">
+            {% if img_data %}
+              <img src="data:image/png;base64,{{ img_data }}" alt="Uploaded Image"/>
+            {% else %}
+              <div class="empty">
+                No image uploaded yet.
+                <br/>Choose a file and click Upload and Predict.
+              </div>
+            {% endif %}
+          </div>
+
+          {% if predict_data %}
+            <div class="result">
+              <h3>Predicted Output</h3>
+              <p>{{ predict_data }}</p>
+            </div>
+          {% else %}
+            <div class="result muted">
+              <h3>Predicted Output</h3>
+              <p>No prediction yet.</p>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>
